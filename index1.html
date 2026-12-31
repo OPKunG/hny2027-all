@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>สวัสดีปีใหม่ 2570 | Happy New Year 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #0f1115;
+      --bg-2: #171a21;
+      --bg-3: #22262f;
+      --accent-1: #e6e1d6;
+      --accent-2: #b9b1a1;
+      --accent-3: #f8f6f2;
+      --glow-rgb: 230, 225, 214;
+      --card-bg: rgba(24, 27, 34, 0.68);
+      --card-border: rgba(230, 225, 214, 0.22);
+      --text-main: #f5f3ef;
+      --text-muted: rgba(230, 225, 214, 0.72);
+      --btn-text: #16181d;
+      --lantern-1: #f5efe2;
+      --lantern-2: #cfc3ab;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at 50% 12%, var(--bg-3) 0%, var(--bg-2) 48%, var(--bg-1) 100%);
+    }
+
+    #skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.45) 100%);
+    }
+
+    .stage {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 86px;
+      pointer-events: none;
+    }
+
+    /* ==================== COVER / ENVELOPE ==================== */
+    .cover-wrap {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+      transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cover-wrap.hidden {
+      opacity: 0;
+      transform: scale(0.88) translateY(-28px);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .cover-kicker {
+      font-size: 0.76rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--accent-1);
+      opacity: 0.85;
+      margin-bottom: 18px;
+    }
+
+    .envelope-btn {
+      position: relative;
+      width: min(320px, 86vw);
+      height: 208px;
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.06) 0%, var(--card-bg) 58%, rgba(12, 14, 18, 0.65) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px;
+      overflow: hidden;
+      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+      animation: floatCard 4.6s ease-in-out infinite;
+    }
+
+    .envelope-btn:hover {
+      transform: translateY(-5px) scale(1.015);
+      border-color: rgba(var(--glow-rgb), 0.48);
+      box-shadow:
+        0 28px 66px rgba(0, 0, 0, 0.56),
+        0 0 36px rgba(var(--glow-rgb), 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      color: var(--accent-1);
+      opacity: 0.24;
+    }
+
+    .wax-seal {
+      position: relative;
+      z-index: 2;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, var(--accent-3), var(--accent-1) 48%, var(--accent-2) 100%);
+      color: var(--btn-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: 0.04em;
+      box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.42),
+        0 0 22px rgba(var(--glow-rgb), 0.24),
+        inset 0 2px 3px rgba(255, 255, 255, 0.7);
+      transition: transform 0.35s ease;
+    }
+
+    .envelope-btn:hover .wax-seal {
+      transform: scale(1.06);
+    }
+
+    .envelope-to {
+      position: relative;
+      z-index: 2;
+      font-size: 1.04rem;
+      font-weight: 500;
+      color: var(--text-main);
+      margin-top: 6px;
+    }
+
+    .envelope-hint {
+      position: relative;
+      z-index: 2;
+      font-size: 0.79rem;
+      color: var(--accent-1);
+      letter-spacing: 0.06em;
+      opacity: 0.88;
+      animation: pulseSoft 2.4s ease-in-out infinite;
+    }
+
+    .cover-sub {
+      margin-top: 18px;
+      font-size: 0.83rem;
+      color: rgba(245, 243, 239, 0.84);
+      line-height: 1.55;
+      text-shadow: 0 2px 12px rgba(10, 12, 16, 0.95);
+    }
+
+    /* ==================== OPEN GREETING CARD ==================== */
+    .card-wrap {
+      pointer-events: none;
+      max-width: 540px;
+      width: 100%;
+      opacity: 0;
+      transform: translateY(32px) scale(0.95);
+      transition: opacity 0.85s ease 0.12s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+      position: absolute;
+      padding: 0 12px;
+    }
+
+    .card-wrap.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      position: relative;
+    }
+
+    .card {
+      position: relative;
+      border-radius: 24px;
+      padding: clamp(28px, 5vw, 44px) clamp(22px, 5vw, 40px);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, var(--card-bg) 48%, rgba(12, 14, 18, 0.78) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      box-shadow:
+        0 30px 76px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      text-align: center;
+      overflow: hidden;
+      max-height: calc(100vh - 118px);
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .card::-webkit-scrollbar {
+      display: none;
+    }
+
+    .corner {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-color: var(--accent-1);
+      opacity: 0.42;
+      pointer-events: none;
+    }
+    .corner.tl { top: 14px; left: 14px; border-top: 1px solid; border-left: 1px solid; border-top-left-radius: 5px; }
+    .corner.tr { top: 14px; right: 14px; border-top: 1px solid; border-right: 1px solid; border-top-right-radius: 5px; }
+    .corner.bl { bottom: 14px; left: 14px; border-bottom: 1px solid; border-left: 1px solid; border-bottom-left-radius: 5px; }
+    .corner.br { bottom: 14px; right: 14px; border-bottom: 1px solid; border-right: 1px solid; border-bottom-right-radius: 5px; }
+
+    .badge-to {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 0.84rem;
+      color: var(--accent-3);
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .year-display {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: clamp(2.8rem, 9.5vw, 4.4rem);
+      line-height: 0.96;
+      letter-spacing: 0.07em;
+      background: linear-gradient(110deg, var(--accent-2) 0%, var(--accent-3) 38%, var(--accent-1) 60%, var(--accent-2) 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: softFlow 7s linear infinite;
+      position: relative;
+      z-index: 2;
+    }
+
+    .headline-th {
+      margin-top: 10px;
+      font-size: clamp(1.3rem, 4vw, 1.75rem);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+      position: relative;
+      z-index: 2;
+    }
+
+    .headline-en {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(0.92rem, 2.5vw, 1.08rem);
+      color: var(--accent-2);
+      margin-top: 2px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .divider {
+      width: 84px;
+      height: 1px;
+      margin: 18px auto;
+      background: linear-gradient(90deg, transparent, var(--accent-1), transparent);
+      opacity: 0.5;
+      position: relative;
+      z-index: 2;
+    }
+
+    .message-box {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(0.92rem, 2.6vw, 1.02rem);
+      line-height: 1.85;
+      color: var(--text-main);
+      font-weight: 300;
+      white-space: pre-line;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .signature {
+      position: relative;
+      z-index: 2;
+      margin-top: 24px;
+      font-size: 0.94rem;
+      color: var(--accent-1);
+      font-weight: 500;
+    }
+
+    .tap-tip {
+      margin-top: 14px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      opacity: 0.7;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ==================== FLOATING TOOLBAR ==================== */
+    .toolbar {
+      position: fixed;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 999px;
+      background: rgba(15, 17, 22, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      max-width: calc(100vw - 20px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .toolbar::-webkit-scrollbar { display: none; }
+
+    .tool-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 500;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover {
+      background: rgba(var(--glow-rgb), 0.14);
+      border-color: var(--card-border);
+      transform: translateY(-1px);
+    }
+
+    .tool-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tool-btn.primary {
+      background: linear-gradient(135deg, var(--accent-3), var(--accent-1) 52%, var(--accent-2));
+      color: var(--btn-text);
+      font-weight: 600;
+    }
+
+    .tool-btn.primary:hover {
+      filter: brightness(1.04);
+    }
+
+    .wish-float {
+      position: fixed;
+      z-index: 4;
+      pointer-events: none;
+      font-size: 0.76rem;
+      color: var(--accent-3);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      animation: riseWish 5.5s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes softFlow {
+      to { background-position: 220% center; }
+    }
+
+    @keyframes riseWish {
+      0% { opacity: 0; transform: translate(-50%, 12px) scale(0.92); }
+      15% { opacity: 0.92; }
+      80% { opacity: 0.8; }
+      100% { opacity: 0; transform: translate(-50%, -175px) scale(1.03); }
+    }
+
+    @media (max-width: 480px) {
+      .tool-btn { padding: 7px 11px; font-size: 0.75rem; }
+      .stage { padding-bottom: 80px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="skyCanvas"></canvas>
+  <div class="vignette"></div>
+
+  <main class="stage">
+    <!-- Closed Envelope / Cover -->
+    <section class="cover-wrap" id="coverWrap" aria-label="ซองการ์ดอวยพรปีใหม่">
+      <div class="cover-kicker">Season’s Greetings • 2027</div>
+      <button type="button" class="envelope-btn" id="openCardBtn" aria-label="แตะเพื่อเปิดการ์ดอวยพรปีใหม่">
+        <svg class="envelope-flap" viewBox="0 0 320 208" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 0 L160 110 L320 0" fill="none" stroke="currentColor" stroke-width="1.1" />
+          <path d="M0 208 L118 96" fill="none" stroke="currentColor" stroke-width="0.8" />
+          <path d="M320 208 L202 96" fill="none" stroke="currentColor" stroke-width="0.8" />
+        </svg>
+        <div class="wax-seal">2027</div>
+        <div class="envelope-to">ถึง: ทุกคน</div>
+        <div class="envelope-hint">แตะเพื่อเปิดการ์ด</div>
+      </button>
+      <p class="cover-sub">สวัสดีปีใหม่ 2570<br />ลองแตะเปิดดูคำอวยพรและพลุด้านในได้เลย</p>
+    </section>
+
+    <!-- Open Card -->
+    <section class="card-wrap" id="cardWrap" aria-label="การ์ดอวยพรปีใหม่ 2570">
+      <article class="card">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
+
+        <div class="badge-to">ถึง: ทุกคน</div>
+        <div class="year-display">2027</div>
+        <h1 class="headline-th">สวัสดีปีใหม่ 2570</h1>
+        <div class="headline-en">Happy New Year</div>
+
+        <div class="divider"></div>
+
+        <p class="message-box" id="cardMsg"></p>
+
+        <div class="signature">จากยอด</div>
+        <div class="tap-tip">แตะพื้นที่ว่างบนท้องฟ้าเพื่อจุดพลุเพิ่มได้นะ</div>
+      </article>
+    </section>
+  </main>
+
+  <nav class="toolbar" aria-label="เครื่องมือการ์ดอวยพร">
+    <button type="button" class="tool-btn primary" id="fireworksBtn">🎆 จุดพลุ</button>
+    <button type="button" class="tool-btn" id="lanternBtn">🏮 ปล่อยโคม</button>
+    <button type="button" class="tool-btn" id="soundBtn">🔇 เสียง: ปิด</button>
+    <button type="button" class="tool-btn" id="replayBtn" title="ปิดกลับเป็นซอง">💌 ปิดซอง</button>
+  </nav>
+
+  <script>
+    (function () {
+      const MESSAGE = `ขอบคุณทุกเรื่องราวและทุกความช่วยเหลือที่ผ่านมาตลอดปี
+
+ในปี 2570 นี้ ขอให้ทุกคนมีสุขภาพแข็งแรง
+ใจเบา สบายตัว ไม่ต้องเหนื่อยกับอะไรมากเกินไป
+การงาน การเรียน และทุกสิ่งที่ตั้งใจไว้ราบรื่น
+เต็มไปด้วยรอยยิ้ม โอกาสดี ๆ และความสุขในทุก ๆ วันนะครับ`;
+
+      const LANTERN_WISHES = [
+        'สุขภาพแข็งแรง',
+        'มีความสุขมากๆ',
+        'โชคดีตลอดปี',
+        'ราบรื่นทุกเรื่อง',
+        'พบเจอแต่สิ่งดีๆ',
+        'พักผ่อนเพียงพอ',
+        'สมหวังดังใจ'
+      ];
+
+      const PALETTE = ['#f8f6f2', '#e6e1d6', '#cfc6b6', '#ffffff', '#d8cfbe'];
+
+      const state = {
+        isOpen: false,
+        soundOn: false
+      };
+
+      const canvas = document.getElementById('skyCanvas');
+      const ctx = canvas.getContext('2d');
+      const coverWrap = document.getElementById('coverWrap');
+      const cardWrap = document.getElementById('cardWrap');
+      const cardMsg = document.getElementById('cardMsg');
+      const openCardBtn = document.getElementById('openCardBtn');
+      const fireworksBtn = document.getElementById('fireworksBtn');
+      const lanternBtn = document.getElementById('lanternBtn');
+      const soundBtn = document.getElementById('soundBtn');
+      const replayBtn = document.getElementById('replayBtn');
+
+      cardMsg.textContent = MESSAGE;
+
+      // ==================== WEB AUDIO ====================
+      let audioCtx = null;
+      let melodyTimer = null;
+      let noteIdx = 0;
+      const MELODY = [523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 659.25, 587.33];
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playChime(freq, duration = 1.6, vol = 0.055) {
+        if (!state.soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      }
+
+      function playPop() {
+        if (!state.soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const bufSize = Math.floor(audioCtx.sampleRate * 0.14);
+        const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 2.2);
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(700, now);
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start(now);
+      }
+
+      function playOpenFanfare() {
+        if (!state.soundOn) return;
+        ensureAudio();
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          setTimeout(() => playChime(f, 2.0, 0.065), idx * 120);
+        });
+      }
+
+      function startMelody() {
+        stopMelody();
+        melodyTimer = setInterval(() => {
+          if (!state.soundOn) return;
+          playChime(MELODY[noteIdx % MELODY.length], 2.2, 0.03);
+          noteIdx++;
+        }, 1500);
+      }
+
+      function stopMelody() {
+        if (melodyTimer) {
+          clearInterval(melodyTimer);
+          melodyTimer = null;
+        }
+      }
+
+      function toggleSound() {
+        state.soundOn = !state.soundOn;
+        if (state.soundOn) {
+          ensureAudio();
+          soundBtn.textContent = '🔊 เสียง: เปิด';
+          playChime(783.99, 1.4, 0.055);
+          startMelody();
+        } else {
+          soundBtn.textContent = '🔇 เสียง: ปิด';
+          stopMelody();
+        }
+      }
+
+      // ==================== CANVAS SKY ENGINE ====================
+      let W = 0;
+      let H = 0;
+      let dpr = 1;
+      const stars = [];
+      const lanterns = [];
+      const rockets = [];
+      const particles = [];
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initStars() {
+        stars.length = 0;
+        const count = Math.min(115, Math.floor((W * H) / 10000));
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * H * 0.88,
+            r: Math.random() * 1.4 + 0.35,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.015 + 0.005
+          });
+        }
+      }
+
+      function spawnLantern(customX, showWish) {
+        const x = typeof customX === 'number' ? customX : Math.random() * W;
+        const scale = Math.random() * 0.6 + 0.52;
+        lanterns.push({
+          x,
+          y: H + 30 + Math.random() * 40,
+          vy: -(Math.random() * 0.48 + 0.3) * scale,
+          swayAmp: Math.random() * 0.48 + 0.16,
+          swaySpeed: Math.random() * 0.014 + 0.007,
+          phase: Math.random() * Math.PI * 2,
+          scale,
+          alpha: Math.random() * 0.25 + 0.55
+        });
+
+        if (showWish) {
+          const el = document.createElement('div');
+          el.className = 'wish-float';
+          el.textContent = LANTERN_WISHES[Math.floor(Math.random() * LANTERN_WISHES.length)];
+          el.style.left = Math.min(Math.max(x, 70), W - 70) + 'px';
+          el.style.bottom = '96px';
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 5600);
+        }
+      }
+
+      function initLanterns() {
+        lanterns.length = 0;
+        for (let i = 0; i < 7; i++) {
+          spawnLantern(Math.random() * W, false);
+          lanterns[i].y = Math.random() * H;
+        }
+      }
+
+      function launchRocket(targetX, targetY) {
+        const startX = W * (0.2 + Math.random() * 0.6);
+        const tx = typeof targetX === 'number' ? targetX : W * (0.14 + Math.random() * 0.72);
+        const ty = typeof targetY === 'number' ? targetY : H * (0.12 + Math.random() * 0.38);
+        rockets.push({
+          x: startX,
+          y: H + 8,
+          tx,
+          ty,
+          vx: (tx - startX) / 36,
+          vy: (ty - (H + 8)) / 36,
+          color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+          life: 0,
+          maxLife: 36
+        });
+      }
+
+      function explode(x, y, baseColor) {
+        const count = Math.floor(Math.random() * 28) + 40;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+          const speed = Math.random() * 3.4 + 1.1;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: Math.random() * 0.016 + 0.012,
+            r: Math.random() * 1.9 + 0.8,
+            color: Math.random() < 0.7 ? baseColor : PALETTE[Math.floor(Math.random() * PALETTE.length)],
+            gravity: 0.038,
+            friction: 0.972
+          });
+        }
+        for (let j = 0; j < 14; j++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = Math.random() * 1.2 + 0.35;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            alpha: 1,
+            decay: 0.024,
+            r: 1.2,
+            color: '#ffffff',
+            gravity: 0.018,
+            friction: 0.96
+          });
+        }
+        playPop();
+      }
+
+      function launchVolley(count = 4) {
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => launchRocket(), i * 260);
+        }
+      }
+
+      let rafId = null;
+      let autoTick = 0;
+
+      function frame() {
+        ctx.clearRect(0, 0, W, H);
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.phase += s.speed;
+          const a = 0.22 + 0.58 * (0.5 + 0.5 * Math.sin(s.phase));
+          ctx.fillStyle = `rgba(248, 246, 242, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = lanterns.length - 1; i >= 0; i--) {
+          const l = lanterns[i];
+          l.phase += l.swaySpeed;
+          l.y += l.vy;
+          l.x += Math.sin(l.phase) * l.swayAmp;
+
+          const w = 15 * l.scale;
+          const h = 20 * l.scale;
+
+          const grad = ctx.createRadialGradient(l.x, l.y, 1, l.x, l.y, 32 * l.scale);
+          grad.addColorStop(0, `rgba(240, 232, 214, ${(0.22 * l.alpha).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(200, 188, 166, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(l.x, l.y, 32 * l.scale, 0, Math.PI * 2);
+          ctx.fill();
+
+          const bodyGrad = ctx.createLinearGradient(l.x, l.y + h / 2, l.x, l.y - h / 2);
+          bodyGrad.addColorStop(0, '#f5efe2');
+          bodyGrad.addColorStop(1, '#cfc3ab');
+          ctx.save();
+          ctx.globalAlpha = l.alpha;
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(l.x - w / 2, l.y - h / 2, w, h, 4.5 * l.scale);
+          ctx.fill();
+          ctx.restore();
+
+          if (l.y < -50) {
+            if (lanterns.length > 9) {
+              lanterns.splice(i, 1);
+            } else {
+              l.y = H + 35;
+              l.x = Math.random() * W;
+            }
+          }
+        }
+
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.x += r.vx;
+          r.y += r.vy;
+          r.life++;
+
+          ctx.fillStyle = r.color;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 2, 0, Math.PI * 2);
+          ctx.fill();
+
+          particles.push({
+            x: r.x,
+            y: r.y,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: 0.35,
+            alpha: 0.55,
+            decay: 0.048,
+            r: 1.2,
+            color: r.color,
+            gravity: 0.01,
+            friction: 0.98
+          });
+
+          if (r.life >= r.maxLife) {
+            explode(r.x, r.y, r.color);
+            rockets.splice(i, 1);
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vx *= p.friction;
+          p.vy *= p.friction;
+          p.vy += p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0.01) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        autoTick++;
+        const interval = state.isOpen ? 120 : 230;
+        if (autoTick >= interval) {
+          autoTick = 0;
+          launchRocket();
+        }
+
+        rafId = requestAnimationFrame(frame);
+      }
+
+      // ==================== INTERACTIONS ====================
+      function openCard() {
+        state.isOpen = true;
+        coverWrap.classList.add('hidden');
+        cardWrap.classList.add('visible');
+        playOpenFanfare();
+        launchVolley(5);
+        spawnLantern(W * 0.22, false);
+        spawnLantern(W * 0.78, false);
+      }
+
+      function closeCard() {
+        state.isOpen = false;
+        cardWrap.classList.remove('visible');
+        coverWrap.classList.remove('hidden');
+      }
+
+      openCardBtn.addEventListener('click', openCard);
+      fireworksBtn.addEventListener('click', () => {
+        ensureAudio();
+        launchVolley(4);
+      });
+      lanternBtn.addEventListener('click', () => {
+        const x = W * (0.18 + Math.random() * 0.64);
+        spawnLantern(x, true);
+        spawnLantern(W * (0.1 + Math.random() * 0.8), false);
+      });
+      soundBtn.addEventListener('click', toggleSound);
+      replayBtn.addEventListener('click', closeCard);
+
+      canvas.addEventListener('pointerdown', (e) => {
+        ensureAudio();
+        launchRocket(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('resize', () => {
+        resize();
+        initStars();
+      });
+
+      resize();
+      initStars();
+      initLanterns();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(frame);
+      setTimeout(() => launchRocket(W * 0.28, H * 0.26), 550);
+      setTimeout(() => launchRocket(W * 0.72, H * 0.24), 1050);
+    })();
+  </script>
+</body>
+</html>
